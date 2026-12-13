@@ -8,7 +8,7 @@ class RegisterRequest extends FormRequest
 {
     public function rules(): array {
         return [
-            'email' => 'required',
+            'email' => ['required', 'unique:users,email'],
             'password' => 'required',
             'name' => 'required',
             'role' => 'required'
