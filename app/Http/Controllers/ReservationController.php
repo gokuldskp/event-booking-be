@@ -2,13 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ReservationStatus;
-use App\Http\Requests\ReservationRequest;
-use App\Models\Event;
+use App\Http\Services\ReservationService;
 use App\Models\Reservation;
-use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class ReservationController extends Controller
 {
@@ -18,20 +14,12 @@ class ReservationController extends Controller
         return Reservation::all();
     }
 
-    public function store(Request $request, Event $event)
+    public function store(
+        Request $request, 
+        string $eventId,
+        ReservationService $service)
     {
-        $reservation = DB::transaction(function () use($request, $event) {
-            $event = Event::whereKey($event->id)->lockForUpdate()->first();
-            if (!$event || $event->total_seats <= 0) {
-                throw new Exception();
-            }
-            $event->decrement('total_seats', 1);
-            return Reservation::create([
-                'user_id' => $request->user()->id,
-                'event_id' => $event->id,
-                'status' => ReservationStatus::PaymentPending,
-            ]);
-        });
+        $reservation = $service->reserve($request->user(), $eventId);
         return response()->json([
             'reservation' => $reservation
         ]);
