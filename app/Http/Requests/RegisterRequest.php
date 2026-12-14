@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Role;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class RegisterRequest extends FormRequest
 {
@@ -11,7 +13,7 @@ class RegisterRequest extends FormRequest
             'email' => ['required', 'unique:users,email'],
             'password' => 'required',
             'name' => 'required',
-            'role' => 'required'
+            'role' => ['required', Rule::enum(Role::class)->except([Role::Admin])]
         ];
     }
 }
