@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Services\ReservationService;
+use App\Services\ReservationService;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
 
@@ -19,9 +19,9 @@ class ReservationController extends Controller
         string $eventId,
         ReservationService $service)
     {
-        $reservation = $service->reserve($request->user(), $eventId);
+        $ref = $service->reserve($request->user(), $eventId);
         return response()->json([
-            'reservation' => $reservation
+            'payment_link' => 'http://localhost:3001/pay?ref='.$ref,
         ]);
     }
 

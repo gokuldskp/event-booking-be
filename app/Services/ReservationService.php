@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ReservationStatus;
+use App\Models\Event;
+use App\Models\Reservation;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+class ReservationService
+{
+
+    public function reserve(User $user, string $eventId)
+    {
+        $reservation = DB::transaction(function () use ($user, $eventId) {
+            $event = Event::whereKey($eventId)->lockForUpdate()->first();
+            if (!$event || $event->total_seats <= 0) {
+                abort(429, "Already full");
+            }
+
+            $event->decrement('total_seats', 1);
+            return Reservation::create([
+                'user_id' => $user->id,
+                'event_id' => $eventId,
+                'status' => ReservationStatus::PaymentPending,
+                'payment_ref' => bin2hex(random_bytes(16)),
+            ]);
+        });
+        return $reservation->payment_ref;
+    }
+
+    public function confirm(string $paymentRef)
+    {
+        DB::transaction(function () use ($paymentRef) {
+            $reservation = Reservation::where('payment_ref', $paymentRef)
+                ->lockForUpdate()
+                ->first();
+            if (ReservationStatus::PaymentPending === $reservation->status) {
+                $reservation->status = ReservationStatus::Completed;
+                $reservation->save();
+            }
+        });
+    }
+
+    public function reject(string $paymentRef)
+    {
+        DB::transaction(function () use ($paymentRef) {
+            $reservation = Reservation::where('payment_ref', $paymentRef)
+                ->lockForUpdate()
+                ->first();
+            $reservation->status = ReservationStatus::Cancelled;
+            $reservation->save();
+
+            $event = Event::whereKey($reservation->event_id)
+                ->lockForUpdate()
+                ->first();
+            $event->increment('total_seats', 1);
+        });
+    }
+
+}
