@@ -9,9 +9,10 @@ use Illuminate\Http\Request;
 class ReservationController extends Controller
 {
 
-    public function index()
+    public function index(string $eventId)
     {
-        return Reservation::all();
+        return Reservation::where('event_id', $eventId)
+            ->get();
     }
 
     public function store(
