@@ -49,14 +49,35 @@ class ReservationService
             $reservation = Reservation::where('payment_ref', $paymentRef)
                 ->lockForUpdate()
                 ->first();
-            $reservation->status = ReservationStatus::Cancelled;
-            $reservation->save();
-
             $event = Event::whereKey($reservation->event_id)
                 ->lockForUpdate()
                 ->first();
+
+            $reservation->status = ReservationStatus::Cancelled;
+            $reservation->save();
             $event->increment('total_seats', 1);
         });
+    }
+
+    public function expire(Reservation $reservation)
+    {
+        DB::transaction(function () use ($reservation) {
+            $reservation = Reservation::whereKey($reservation->id)
+                ->lockForUpdate()
+                ->first();
+            $event = Event::whereKey($reservation->event_id)
+                ->lockForUpdate()
+                ->first();
+
+            $reservation->status = ReservationStatus::Cancelled;
+            $reservation->save();
+            $event->increment('total_seats', 1);
+        });
+    }
+
+    public function expired()
+    {
+        return Reservation::expired()->get();
     }
 
 }
