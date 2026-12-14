@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ReservationStatus;
+use App\Jobs\NotifyWaitlisted;
 use App\Models\Event;
 use App\Models\Reservation;
 use App\Models\User;
@@ -10,7 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 class ReservationService
 {
-
     public function reserve(User $user, string $eventId)
     {
         $reservation = DB::transaction(function () use ($user, $eventId) {
@@ -61,7 +61,7 @@ class ReservationService
 
     public function expire(Reservation $reservation)
     {
-        DB::transaction(function () use ($reservation) {
+        $event = DB::transaction(function () use ($reservation) {
             $reservation = Reservation::whereKey($reservation->id)
                 ->lockForUpdate()
                 ->first();
@@ -72,12 +72,13 @@ class ReservationService
             $reservation->status = ReservationStatus::Cancelled;
             $reservation->save();
             $event->increment('total_seats', 1);
+            return $event;
         });
+        NotifyWaitlisted::dispatch($event)->onQueue('notify_waitlist');
     }
 
     public function expired()
     {
         return Reservation::expired()->get();
     }
-
 }
