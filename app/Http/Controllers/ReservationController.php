@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\ReservationService;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class ReservationController extends Controller
 {
@@ -20,10 +21,18 @@ class ReservationController extends Controller
         string $eventId,
         ReservationService $service)
     {
+        $this->rejectIfDuplicate($request);
         $ref = $service->reserve($request->user(), $eventId);
         return response()->json([
             'payment_link' => 'http://localhost:3001/pay?ref='.$ref,
         ]);
     }
 
+    private function rejectIfDuplicate(Request $request)
+    {
+        $key = $request->header('Idempotency-Key');
+        if (!Cache::add($key, true, now()->addMinutes(30))) {
+            abort(409, 'Request already processing');
+        }
+    }
 }
