@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EventRequest;
+use App\Http\Requests\PosterUploadRequest;
+use App\Http\Resources\EventResource;
 use App\Models\Event;
 use App\Models\EventWaitlist;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +23,7 @@ class EventController extends Controller
 
     public function index()
     {
-        return Event::all();
+        return EventResource::collection(Event::all());
     }
 
     public function waitlist(Request $request, Event $event) {
@@ -36,5 +38,14 @@ class EventController extends Controller
 
     public function waitlistIndex() {
         return EventWaitlist::all();
+    }
+
+    public function uploadPoster(Event $event, PosterUploadRequest $request) {
+        $path = $request->file('file')->store('uploads', 'local');
+        $event->poster_key = $path;
+        $event->save(); 
+        return response()->json([
+            'message' => 'File uploaded successfully',
+        ]);
     }
 }

@@ -20,6 +20,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('/users', UserController::class);
         Route::apiResource('/events', EventController::class);
+        Route::post('/events/{event}/poster', [EventController::class, 'uploadPoster']);
         Route::apiResource('/events/{event}/reservations', ReservationController::class);
         Route::get('events/{event}/waitlist', [EventController::class, 'waitlistIndex']);
         Route::post('events/{event}/waitlist', [EventController::class, 'waitlist']);
