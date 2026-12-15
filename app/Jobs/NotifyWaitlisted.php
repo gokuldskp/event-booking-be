@@ -11,8 +11,7 @@ class NotifyWaitlisted implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(private Event $event)
-    {}
+    public function __construct(private Event $event) {}
 
     public function handle(): void
     {

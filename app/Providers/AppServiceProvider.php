@@ -21,6 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Auth::extend("external_gate", fn (Request $r) => true);
+        Auth::extend('external_gate', fn (Request $r) => true);
     }
 }

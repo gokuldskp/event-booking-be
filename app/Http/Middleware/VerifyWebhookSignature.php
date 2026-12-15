@@ -14,7 +14,7 @@ class VerifyWebhookSignature
         $secret = 'test'; // TODO: move to env
 
         $expected = hash_hmac('sha256', $request->getContent(), $secret);
-        if (!hash_equals($expected, $signature)) {
+        if (! hash_equals($expected, $signature)) {
             abort(403, 'Invalid signature');
         }
 

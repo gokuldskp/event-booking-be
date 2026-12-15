@@ -8,13 +8,11 @@ use Illuminate\Validation\Rule;
 
 class PaymentWebhookRequest extends FormRequest
 {
-
     public function rules(): array
     {
         return [
             'payment_ref' => 'required',
-            'status' => ['required', Rule::enum(PaymentStatus::class)]
+            'status' => ['required', Rule::enum(PaymentStatus::class)],
         ];
     }
-
 }

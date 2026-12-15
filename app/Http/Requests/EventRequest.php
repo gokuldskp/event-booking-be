@@ -6,7 +6,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class EventRequest extends FormRequest
 {
-
     public function rules(): array
     {
         return [
@@ -14,8 +13,7 @@ class EventRequest extends FormRequest
             'date' => 'required|date',
             'total_seats' => 'required|integer|min:1',
             'price' => 'required|decimal:0,2',
-            'venue' => 'required'
+            'venue' => 'required',
         ];
     }
-
 }

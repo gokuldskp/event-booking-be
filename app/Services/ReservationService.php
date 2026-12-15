@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ReservationStatus;
+use App\Http\Requests\ReservationRequest;
 use App\Jobs\NotifyWaitlisted;
 use App\Models\Event;
 use App\Models\Reservation;
@@ -15,11 +16,12 @@ class ReservationService
     {
         $reservation = DB::transaction(function () use ($user, $eventId) {
             $event = Event::whereKey($eventId)->lockForUpdate()->first();
-            if (!$event || $event->total_seats <= 0) {
-                abort(429, "Already full");
+            if (! $event || $event->total_seats <= 0) {
+                abort(429, 'Already full');
             }
 
             $event->decrement('total_seats', 1);
+
             return Reservation::create([
                 'user_id' => $user->id,
                 'event_id' => $eventId,
@@ -27,6 +29,7 @@ class ReservationService
                 'payment_ref' => bin2hex(random_bytes(16)),
             ]);
         });
+
         return $reservation->payment_ref;
     }
 
@@ -36,7 +39,7 @@ class ReservationService
             $reservation = Reservation::where('payment_ref', $paymentRef)
                 ->lockForUpdate()
                 ->first();
-            if (ReservationStatus::PaymentPending === $reservation->status) {
+            if ($reservation->status === ReservationStatus::PaymentPending) {
                 $reservation->status = ReservationStatus::Completed;
                 $reservation->save();
             }
@@ -72,6 +75,7 @@ class ReservationService
             $reservation->status = ReservationStatus::Cancelled;
             $reservation->save();
             $event->increment('total_seats', 1);
+
             return $event;
         });
         NotifyWaitlisted::dispatch($event)->onQueue('notify_waitlist');
@@ -80,5 +84,13 @@ class ReservationService
     public function expired()
     {
         return Reservation::expired()->get();
+    }
+
+    public function update(Reservation $reservation, ReservationRequest $request)
+    {
+        if ($request->enum('status', ReservationStatus::class) ===
+            ReservationStatus::Cancelled) {
+            $this->expire($reservation);
+        }
     }
 }

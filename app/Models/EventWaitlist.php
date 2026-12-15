@@ -6,5 +6,4 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable('user_id', 'event_id')]
-class EventWaitlist extends Model
-{}
+class EventWaitlist extends Model {}

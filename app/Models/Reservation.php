@@ -18,10 +18,10 @@ class Reservation extends Model
     public function casts()
     {
         return [
-            'status' => ReservationStatus::class
+            'status' => ReservationStatus::class,
         ];
     }
-    
+
     #[Scope]
     protected function expired(Builder $query)
     {

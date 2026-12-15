@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -15,13 +16,12 @@ class EventResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('local');
 
         return [
             ...parent::toArray($request),
-            'poster_url' => 
-                $this->poster_key
+            'poster_url' => $this->poster_key
                     ? $disk->temporaryUrl($this->poster_key, now()->addMinutes(30))
                     : null,
         ];

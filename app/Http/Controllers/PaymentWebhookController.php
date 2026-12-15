@@ -14,10 +14,10 @@ class PaymentWebhookController extends Controller
     {
         if ($request->enum('status', PaymentStatus::class) === PaymentStatus::Paid) {
             $service->confirm($request->payment_ref);
+
             return;
         }
-        
+
         $service->reject($request->payment_ref);
     }
-
 }

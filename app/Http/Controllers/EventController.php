@@ -10,7 +10,6 @@ use App\Models\EventWaitlist;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use User;
 
 class EventController extends Controller
 {
@@ -21,8 +20,9 @@ class EventController extends Controller
             ...$request->validated(),
             'organiser_id' => $request->user()->id,
         ]);
+
         return response()->json([
-            'message' => 'Event created'
+            'message' => 'Event created',
         ]);
     }
 
@@ -30,8 +30,9 @@ class EventController extends Controller
     {
         Gate::authorize('update', $event);
         $event->update($request->validated());
+
         return response()->json([
-            'message' => 'Event updated'
+            'message' => 'Event updated',
         ]);
     }
 
@@ -40,24 +41,29 @@ class EventController extends Controller
         return EventResource::collection(Event::all());
     }
 
-    public function waitlist(Request $request, Event $event) {
+    public function waitlist(Request $request, Event $event)
+    {
         EventWaitlist::create([
             'user_id' => $request->user()->id,
             'event_id' => $event->id,
         ]);
+
         return response()->json([
             'message' => 'Event waitlisted',
         ]);
     }
 
-    public function waitlistIndex() {
+    public function waitlistIndex()
+    {
         return EventWaitlist::all();
     }
 
-    public function uploadPoster(Event $event, PosterUploadRequest $request) {
+    public function uploadPoster(Event $event, PosterUploadRequest $request)
+    {
         $path = $request->file('file')->store('uploads', 'local');
         $event->poster_key = $path;
-        $event->save(); 
+        $event->save();
+
         return response()->json([
             'message' => 'File uploaded successfully',
         ]);

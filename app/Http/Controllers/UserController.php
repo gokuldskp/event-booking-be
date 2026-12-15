@@ -7,14 +7,13 @@ use Illuminate\Routing\Controller;
 
 class UserController extends Controller
 {
-
     public function index()
     {
         return User::all();
     }
 
-    public function show(User $user) {
+    public function show(User $user)
+    {
         return $user;
     }
-
 }

@@ -12,26 +12,26 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    
     public function register(RegisterRequest $request): JsonResponse
     {
         $user = User::create($request->validated());
+
         return response()->json([
             'message' => 'Registered succesfully',
-            'user' => $user
+            'user' => $user,
         ]);
     }
 
     public function login(LoginRequest $request): UserResource
     {
-        if (!Auth::attempt($request->validated())) {
+        if (! Auth::attempt($request->validated())) {
             throw ValidationException::withMessages([
-                'email' => 'Not allowed'
+                'email' => 'Not allowed',
             ]);
         }
 
         $request->session()->regenerate();
+
         return UserResource::make($request->user());
     }
-
 }
