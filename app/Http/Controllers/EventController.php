@@ -9,15 +9,29 @@ use App\Models\Event;
 use App\Models\EventWaitlist;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use User;
 
 class EventController extends Controller
 {
     public function store(EventRequest $request): JsonResponse
     {
-        Event::create($request->validated());
+        Gate::authorize('create', Event::class);
+        Event::create([
+            ...$request->validated(),
+            'organiser_id' => $request->user()->id,
+        ]);
         return response()->json([
             'message' => 'Event created'
+        ]);
+    }
+
+    public function update(Event $event, EventRequest $request): JsonResponse
+    {
+        Gate::authorize('update', $event);
+        $event->update($request->validated());
+        return response()->json([
+            'message' => 'Event updated'
         ]);
     }
 

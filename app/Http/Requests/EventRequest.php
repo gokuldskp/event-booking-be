@@ -13,7 +13,8 @@ class EventRequest extends FormRequest
             'title' => 'required',
             'date' => 'required|date',
             'total_seats' => 'required|integer|min:1',
-            'price' => 'required|decimal:0,2'
+            'price' => 'required|decimal:0,2',
+            'venue' => 'required'
         ];
     }
 

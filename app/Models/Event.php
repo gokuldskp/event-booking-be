@@ -6,8 +6,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable('title', 'date', 'total_seats', 'price', 'poster_key')]
+#[Fillable('title', 'date', 'venue', 'organiser_id', 'total_seats', 'price', 'poster_key')]
 #[Hidden('poster_key')]
 class Event extends Model
 {
@@ -20,4 +21,8 @@ class Event extends Model
         ];
     }
 
+    public function organiser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'organiser_id');
+    }
 }
