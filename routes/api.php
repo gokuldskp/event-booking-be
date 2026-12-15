@@ -5,6 +5,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\VerifyWebhookSignature;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -14,7 +15,8 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::prefix('payments')->group(function () {
-        Route::post('/webhook', PaymentWebhookController::class);
+        Route::post('/webhook', PaymentWebhookController::class)
+            ->middleware(VerifyWebhookSignature::class);
     });
 
     Route::middleware('auth:sanctum')->group(function () {
