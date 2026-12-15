@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\EventWaitlist;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 
 class EventController extends Controller
@@ -39,6 +40,11 @@ class EventController extends Controller
     public function index()
     {
         return EventResource::collection(Event::all());
+    }
+
+    public function stats(Event $event)
+    {
+        return Cache::get('event:' .$event->id. ':stats');
     }
 
     public function waitlist(Request $request, Event $event)

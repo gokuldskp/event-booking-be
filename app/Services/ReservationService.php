@@ -3,15 +3,19 @@
 namespace App\Services;
 
 use App\Enums\ReservationStatus;
+use App\Http\Controllers\EventController;
 use App\Http\Requests\ReservationRequest;
 use App\Jobs\NotifyWaitlisted;
 use App\Models\Event;
 use App\Models\Reservation;
 use App\Models\User;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 class ReservationService
 {
+    public function __construct(private EventService $eventService) {}
+
     public function reserve(User $user, string $eventId)
     {
         $reservation = DB::transaction(function () use ($user, $eventId) {
@@ -21,7 +25,7 @@ class ReservationService
             }
 
             $event->decrement('total_seats', 1);
-
+            $this->eventService->updateStats($event);
             return Reservation::create([
                 'user_id' => $user->id,
                 'event_id' => $eventId,
@@ -59,6 +63,7 @@ class ReservationService
             $reservation->status = ReservationStatus::Cancelled;
             $reservation->save();
             $event->increment('total_seats', 1);
+            $this->eventService->updateStats($event);
         });
     }
 
@@ -75,6 +80,7 @@ class ReservationService
             $reservation->status = ReservationStatus::Cancelled;
             $reservation->save();
             $event->increment('total_seats', 1);
+            $this->eventService->updateStats($event);
 
             return $event;
         });
@@ -92,5 +98,13 @@ class ReservationService
             ReservationStatus::Cancelled) {
             $this->expire($reservation);
         }
+    }
+
+    public function process(string $eventId, Closure $func)
+    {
+        Reservation::where('event_id', $eventId)
+            ->with('attendee')
+            ->with('event')
+            ->chunkById(10, $func);
     }
 }
