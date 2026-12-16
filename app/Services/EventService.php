@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use App\Data\EventData;
@@ -20,10 +22,10 @@ class EventService
     public function updateStats(Event $event)
     {
         return Cache::put(
-            'event:' .$event->id. ':stats',
+            'event:'.$event->id.':stats',
             [
                 'bookings' => $event->total_seats,
-                'amount' => ($event->total_seats) * ($event->price)
+                'amount' => ($event->total_seats) * ($event->price),
             ]
         );
     }

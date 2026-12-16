@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use App\Enums\ReservationStatus;
-use App\Http\Controllers\EventController;
 use App\Http\Requests\ReservationRequest;
 use App\Jobs\NotifyWaitlisted;
 use App\Models\Event;
@@ -26,6 +27,7 @@ class ReservationService
 
             $event->decrement('total_seats', 1);
             $this->eventService->updateStats($event);
+
             return Reservation::create([
                 'user_id' => $user->id,
                 'event_id' => $eventId,

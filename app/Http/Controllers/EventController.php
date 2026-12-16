@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EventRequest;
@@ -15,13 +17,13 @@ use Illuminate\Support\Facades\Gate;
 
 class EventController extends Controller
 {
-    public function __construct(private EventService $service)
-    {}
+    public function __construct(private EventService $service) {}
 
     public function store(EventRequest $request): JsonResponse
     {
         Gate::authorize('create', Event::class);
         $this->service->create($request->user(), $request->toData());
+
         return response()->json([
             'message' => 'Event created',
         ]);
@@ -44,7 +46,7 @@ class EventController extends Controller
 
     public function stats(Event $event)
     {
-        return Cache::get('event:' .$event->id. ':stats');
+        return Cache::get('event:'.$event->id.':stats');
     }
 
     public function waitlist(Request $request, Event $event)
