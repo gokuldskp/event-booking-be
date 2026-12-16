@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
-        Route::post('/register', [AuthController::class, 'register']);
-        Route::post('/login', [AuthController::class, 'login']);
+        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
         Route::post('/logout', [AuthController::class, 'logout']);
     });
 
@@ -33,7 +33,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/events/{event}/publish', [EventController::class, 'publish']);
         Route::get('/reports', [ReportController::class, 'all']);
         Route::get('/events/{event}/reports/{report}', [ReportController::class, 'show'])->scopeBindings();
-        Route::post('/events/{event}/reports', [ReportController::class, 'store']);
+        Route::post('/events/{event}/reports', [ReportController::class, 'store'])->middleware('throttle:10,1');
         Route::apiResource('/events/{event}/reservations', ReservationController::class)->except('store')->scoped();
         Route::post('/events/{event}/reservations', [ReservationController::class, 'store'])->middleware(ReservationIdempotencyCheck::class);
         Route::get('/events/{event}/stats', [EventController::class, 'stats']);
