@@ -15,17 +15,17 @@ Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
         Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-        Route::post('/logout', [AuthController::class, 'logout']);
     });
-
+    
     Route::prefix('payments')->group(function () {
         Route::post('/webhook', PaymentWebhookController::class)
-            ->middleware(VerifyWebhookSignature::class);
+        ->middleware(VerifyWebhookSignature::class);
     });
-
+    
     Route::get('/events/upcoming', [EventController::class, 'upcoming'])->middleware('throttle:60,1');
-
+    
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
         Route::apiResource('/events', EventController::class);
         Route::post('/events/{event}/poster', [EventController::class, 'uploadPoster']);
         Route::post('/events/{event}/publish', [EventController::class, 'publish']);
