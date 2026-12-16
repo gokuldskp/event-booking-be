@@ -7,6 +7,7 @@ use App\Http\Requests\PosterUploadRequest;
 use App\Http\Resources\EventResource;
 use App\Models\Event;
 use App\Models\EventWaitlist;
+use App\Services\EventService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -14,14 +15,13 @@ use Illuminate\Support\Facades\Gate;
 
 class EventController extends Controller
 {
+    public function __construct(private EventService $service)
+    {}
+
     public function store(EventRequest $request): JsonResponse
     {
         Gate::authorize('create', Event::class);
-        Event::create([
-            ...$request->validated(),
-            'organiser_id' => $request->user()->id,
-        ]);
-
+        $this->service->create($request->user(), $request->toData());
         return response()->json([
             'message' => 'Event created',
         ]);

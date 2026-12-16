@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Data\EventData;
 use Illuminate\Foundation\Http\FormRequest;
 
 class EventRequest extends FormRequest
@@ -15,5 +16,16 @@ class EventRequest extends FormRequest
             'price' => 'required|decimal:0,2',
             'venue' => 'required',
         ];
+    }
+
+    public function toData(): EventData
+    {
+        return new EventData(
+            title: $this->validated('title'),
+            date: $this->date('date')->toImmutable(),
+            totalSeats: $this->integer('total_seats'),
+            price: $this->validated('price'),
+            venue: $this->validated('venue'),
+        );
     }
 }
