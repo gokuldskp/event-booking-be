@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @method static Builder<static> published()
  * @method static Builder<static> forUser(User $user)
+ * @method static Builder<static> upcoming()
  */
 #[Fillable(
     'title', 'date', 'venue', 'organiser_id',
@@ -46,6 +47,11 @@ class Event extends Model
         return $this->hasMany(Reservation::class, 'event_id');
     }
 
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'event_id');
+    }
+
     #[Scope]
     protected function published(Builder $query)
     {
@@ -58,5 +64,10 @@ class Event extends Model
         if ($user->role !== Role::Admin) {
             $query->published()->orWhere('organiser_id', $user->id);
         }
+    }
+
+    #[Scope]
+    protected function upcoming(Builder $query) {
+        $query->where('date', '>', now());
     }
 }

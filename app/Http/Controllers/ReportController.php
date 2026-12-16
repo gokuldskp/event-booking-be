@@ -30,8 +30,14 @@ class ReportController extends Controller
             'report' => $report,
         ]);
     }
+
+    public function show(Event $event, Report $report)
+    {
+        Gate::authorize('isAdmin', Report::class);
+        return ReportResource::make($report);
+    }
     
-    public function index()
+    public function all()
     {
         Gate::authorize('isAdmin', Report::class);
         return ReportResource::collection(Report::all());

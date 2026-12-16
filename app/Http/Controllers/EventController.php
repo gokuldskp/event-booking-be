@@ -6,12 +6,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\EventRequest;
 use App\Http\Requests\PosterUploadRequest;
+use App\Http\Requests\UpcomingEventsRequest;
 use App\Http\Resources\EventResource;
 use App\Models\Event;
 use App\Services\EventService;
 use App\Services\EventWaitlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 
@@ -82,5 +84,20 @@ class EventController extends Controller
         return response()->json([
             'message' => 'Event published successfully',
         ]);
+    }
+
+    public function upcoming(UpcomingEventsRequest $request): ResourceCollection
+    {
+        $page = $request->integer('page', 1);
+        $venue = $request->filled('venue') ? request()->string('venue')->value() : null;
+        $from = $request->date('from')?->toImmutable();
+        $to = $request->date('to')?->toImmutable();
+
+        return EventResource::collection($this->service->upcoming(
+            $page,
+            $venue,
+            $from,
+            $to
+        ));
     }
 }

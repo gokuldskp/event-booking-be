@@ -24,12 +24,16 @@ Route::prefix('v1')->group(function () {
             ->middleware(VerifyWebhookSignature::class);
     });
 
+    Route::get('/events/upcoming', [EventController::class, 'upcoming'])->middleware('throttle:60,1');
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('/users', UserController::class);
         Route::apiResource('/events', EventController::class);
         Route::post('/events/{event}/poster', [EventController::class, 'uploadPoster']);
         Route::post('/events/{event}/publish', [EventController::class, 'publish']);
-        Route::apiResource('/events/{event}/reports', ReportController::class);
+        Route::get('/reports', [ReportController::class, 'all']);
+        Route::get('/events/{event}/reports/{report}', [ReportController::class, 'show'])->scopeBindings();
+        Route::post('/events/{event}/reports', [ReportController::class, 'store']);
         Route::apiResource('/events/{event}/reservations', ReservationController::class)->except('store')->scoped();
         Route::post('/events/{event}/reservations', [ReservationController::class, 'store'])->middleware(ReservationIdempotencyCheck::class);
         Route::get('/events/{event}/stats', [EventController::class, 'stats']);

@@ -7,9 +7,13 @@ namespace App\Services;
 use App\Data\EventData;
 use App\Models\Event;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+
 
 class EventService
 {
@@ -33,7 +37,8 @@ class EventService
     public function update(Event $event, EventData $data): Event
     {
         $event->update($data->toArray());
-
+        $this->invalidateEventsCache();
+        
         return $event;
     }
 
@@ -65,7 +70,39 @@ class EventService
         }
         $event->published_at = now();
         $event->save();
-
+        $this->invalidateEventsCache();
         return $event;
+    }
+
+    public function upcoming(
+        int $page = 1,
+        ?string $venue = null,
+        ?CarbonImmutable $from = null,
+        ?CarbonImmutable $to = null)
+    {
+        $cacheKey = Cache::get('events:upcoming:key', 'start');
+        $key = 'events:upcoming:'.$cacheKey.":".md5(serialize([
+            $page,
+            $venue,
+            $from?->toDateString(),
+            $to?->toDateString()
+        ]));
+
+        return Cache::remember(
+            $key,
+            now()->addMinutes(3),
+            fn () => Event::upcoming()
+                ->published()
+                ->with('organiser')
+                ->when($venue, fn (Builder $q, string $v) => $q->where('venue', $v))
+                ->when($from, fn (Builder $q, CarbonImmutable $f) => $q->where('date', '>=', $f->startOfDay()))
+                ->when($to, fn (Builder $q, CarbonImmutable $t) => $q->where('date', '<=', $t->endOfDay()))
+                ->orderBy('date')
+                ->paginate(10, page: $page));
+    }
+
+    private function invalidateEventsCache()
+    {
+        return Cache::forever('events:upcoming:key', Str::random(15));
     }
 }
