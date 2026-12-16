@@ -24,7 +24,7 @@ class ReportController extends Controller
             'file_path' => $path,
             'status' => ReportStatus::InProgress,
         ]);
-        GenerateReport::dispatch($report, $path)->onQueue('generate_report');
+        GenerateReport::dispatch($report)->onQueue('generate_report');
 
         return response()->json([
             'report' => $report,

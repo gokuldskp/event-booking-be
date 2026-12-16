@@ -9,9 +9,9 @@ class UpcomingEventsRequest extends FormRequest
     public function rules()
     {
         return [
-            'page' => 'required|integer|min:1',
+            'page' => 'sometimes|integer|min:1',
             'venue' => 'sometimes|string|max:255',
-            'from' => 'sometimes|date|after_or_equal:now',
+            'from' => 'sometimes|date',
             'to' => 'sometimes|date|after_or_equal:from'
         ];
     }
