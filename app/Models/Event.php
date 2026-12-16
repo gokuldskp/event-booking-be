@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @method static Builder<static> published()
@@ -38,6 +39,11 @@ class Event extends Model
     public function organiser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'organiser_id');
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class, 'event_id');
     }
 
     #[Scope]

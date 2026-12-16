@@ -19,10 +19,10 @@ class ReservationService
 {
     public function __construct(private EventService $eventService) {}
 
-    public function reserve(User $user, string $eventId)
+    public function reserve(User $user, Event $event)
     {
-        $reservation = DB::transaction(function () use ($user, $eventId) {
-            $event = Event::whereKey($eventId)->lockForUpdate()->first();
+        $reservation = DB::transaction(function () use ($user, $event) {
+            $event = Event::whereKey($event->id)->lockForUpdate()->first();
             if (! $event || $event->total_seats <= 0) {
                 abort(429, 'Already full');
             }
@@ -32,7 +32,7 @@ class ReservationService
 
             return Reservation::create([
                 'user_id' => $user->id,
-                'event_id' => $eventId,
+                'event_id' => $event->id,
                 'status' => ReservationStatus::PaymentPending,
                 'payment_ref' => bin2hex(random_bytes(16)),
             ]);

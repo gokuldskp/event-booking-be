@@ -8,6 +8,7 @@ use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\ReservationIdempotencyCheck;
 use App\Http\Middleware\VerifyWebhookSignature;
 use Illuminate\Support\Facades\Route;
 
@@ -29,7 +30,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/events/{event}/poster', [EventController::class, 'uploadPoster']);
         Route::post('/events/{event}/publish', [EventController::class, 'publish']);
         Route::apiResource('/events/{event}/reports', ReportController::class);
-        Route::apiResource('/events/{event}/reservations', ReservationController::class);
+        Route::apiResource('/events/{event}/reservations', ReservationController::class)->except('store')->scoped();
+        Route::post('/events/{event}/reservations', [ReservationController::class, 'store'])->middleware(ReservationIdempotencyCheck::class);
         Route::get('/events/{event}/stats', [EventController::class, 'stats']);
         Route::post('events/{event}/waitlist', [EventController::class, 'waitlist']);
     });
