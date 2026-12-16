@@ -13,9 +13,9 @@ class VerifyWebhookSignature
     public function handle(Request $request, Closure $next): Response
     {
         $signature = $request->header('X-Webhook-Sign');
-        $secret = 'test'; // TODO: move to env
+        $secret = (string) config('services.payment.webhook_secret'); // TODO: move to env
 
-        if (! $signature) {
+        if (! $signature || !$secret) {
             abort(403, 'Forbidden');
         }
 
