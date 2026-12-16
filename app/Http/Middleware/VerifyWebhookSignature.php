@@ -15,6 +15,10 @@ class VerifyWebhookSignature
         $signature = $request->header('X-Webhook-Sign');
         $secret = 'test'; // TODO: move to env
 
+        if (!$signature) {
+            abort(403, 'Forbidden');
+        }
+
         $expected = hash_hmac('sha256', $request->getContent(), $secret);
         if (! hash_equals($expected, $signature)) {
             abort(403, 'Invalid signature');
