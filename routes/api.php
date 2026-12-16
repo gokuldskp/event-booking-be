@@ -7,7 +7,6 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReservationController;
-use App\Http\Controllers\UserController;
 use App\Http\Middleware\ReservationIdempotencyCheck;
 use App\Http\Middleware\VerifyWebhookSignature;
 use Illuminate\Support\Facades\Route;
@@ -27,7 +26,6 @@ Route::prefix('v1')->group(function () {
     Route::get('/events/upcoming', [EventController::class, 'upcoming'])->middleware('throttle:60,1');
 
     Route::middleware('auth:sanctum')->group(function () {
-        Route::apiResource('/users', UserController::class);
         Route::apiResource('/events', EventController::class);
         Route::post('/events/{event}/poster', [EventController::class, 'uploadPoster']);
         Route::post('/events/{event}/publish', [EventController::class, 'publish']);
