@@ -8,8 +8,8 @@ use App\Http\Requests\EventRequest;
 use App\Http\Requests\PosterUploadRequest;
 use App\Http\Resources\EventResource;
 use App\Models\Event;
-use App\Models\EventWaitlist;
 use App\Services\EventService;
+use App\Services\EventWaitlistService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -17,7 +17,9 @@ use Illuminate\Support\Facades\Gate;
 
 class EventController extends Controller
 {
-    public function __construct(private EventService $service) {}
+    public function __construct(
+        private EventService $service,
+        private EventWaitlistService $waitlistService) {}
 
     public function store(EventRequest $request): JsonResponse
     {
@@ -32,48 +34,49 @@ class EventController extends Controller
     public function update(Event $event, EventRequest $request): JsonResponse
     {
         Gate::authorize('update', $event);
-        $event->update($request->validated());
+        $this->service->update($event, $request->toData());
 
         return response()->json([
             'message' => 'Event updated',
         ]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        return EventResource::collection(Event::all());
+        return EventResource::collection(
+            $this->service->indexForUser($request->user()));
     }
 
     public function stats(Event $event)
     {
+        Gate::authorize('viewStats', $event);
         return Cache::get('event:'.$event->id.':stats');
     }
 
     public function waitlist(Request $request, Event $event)
     {
-        EventWaitlist::create([
-            'user_id' => $request->user()->id,
-            'event_id' => $event->id,
-        ]);
-
+        Gate::authorize('waitlist', $event);
+        $this->waitlistService->add($request->user(), $event);
         return response()->json([
             'message' => 'Event waitlisted',
         ]);
     }
 
-    public function waitlistIndex()
-    {
-        return EventWaitlist::all();
-    }
-
     public function uploadPoster(Event $event, PosterUploadRequest $request)
     {
-        $path = $request->file('file')->store('uploads', 'local');
-        $event->poster_key = $path;
-        $event->save();
-
+        Gate::authorize('update', $event);
+        $this->service->uploadPoster($event, $request->file('file'));
         return response()->json([
             'message' => 'File uploaded successfully',
+        ]);
+    }
+
+    public function publish(Event $event): JsonResponse
+    {
+        Gate::authorize('update', $event);
+        $this->service->publish($event);
+        return response()->json([
+            'message' => 'Event published successfully',
         ]);
     }
 }

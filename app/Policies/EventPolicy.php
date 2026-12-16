@@ -19,4 +19,16 @@ class EventPolicy
     {
         return $user->is($event->organiser);
     }
+
+    public function viewStats(User $user)
+    {
+        return $user->role === Role::Admin;
+    }
+
+    public function waitlist(User $user, Event $event)
+    {
+        return $user->role === Role::Attendee
+            && $event->published_at
+            && $event->total_seats === 0;
+    }
 }

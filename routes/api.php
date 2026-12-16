@@ -27,10 +27,10 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('/users', UserController::class);
         Route::apiResource('/events', EventController::class);
         Route::post('/events/{event}/poster', [EventController::class, 'uploadPoster']);
+        Route::post('/events/{event}/publish', [EventController::class, 'publish']);
         Route::apiResource('/events/{event}/reports', ReportController::class);
         Route::apiResource('/events/{event}/reservations', ReservationController::class);
         Route::get('/events/{event}/stats', [EventController::class, 'stats']);
-        Route::get('events/{event}/waitlist', [EventController::class, 'waitlistIndex']);
         Route::post('events/{event}/waitlist', [EventController::class, 'waitlist']);
     });
 });

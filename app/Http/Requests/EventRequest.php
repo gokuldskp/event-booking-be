@@ -12,11 +12,11 @@ class EventRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required',
+            'title' => 'required|string',
             'date' => 'required|date',
             'total_seats' => 'required|integer|min:1',
             'price' => 'required|decimal:0,2',
-            'venue' => 'required',
+            'venue' => 'required|string',
         ];
     }
 
@@ -26,7 +26,7 @@ class EventRequest extends FormRequest
             title: $this->validated('title'),
             date: $this->date('date')->toImmutable(),
             totalSeats: $this->integer('total_seats'),
-            price: $this->validated('price'),
+            price: $this->string('price')->value(),
             venue: $this->validated('venue'),
         );
     }

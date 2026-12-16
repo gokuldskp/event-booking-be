@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\Role;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Query\Builder;
 
+
+/**
+ * @method static Builder<static> published()
+ * @method static Builder<static> forUser(User $user)
+ */
 #[Fillable(
     'title', 'date', 'venue', 'organiser_id',
     'total_seats', 'price', 'poster_key',
@@ -36,8 +42,16 @@ class Event extends Model
     }
 
     #[Scope]
-    public function published(Builder $query)
+    protected function published(Builder $query)
     {
-        return $query->whereNotNull('published_at');
+        $query->whereNotNull('published_at');
+    }
+
+    #[Scope]
+    protected function forUser(Builder $query, User $user)
+    {
+        if ($user->role !== Role::Admin) {
+            $query->published()->orWhere('organiser_id', $user->id);
+        }
     }
 }
