@@ -50,6 +50,7 @@ class EventController extends Controller
     public function stats(Event $event)
     {
         Gate::authorize('viewStats', $event);
+
         return Cache::get('event:'.$event->id.':stats');
     }
 
@@ -57,6 +58,7 @@ class EventController extends Controller
     {
         Gate::authorize('waitlist', $event);
         $this->waitlistService->add($request->user(), $event);
+
         return response()->json([
             'message' => 'Event waitlisted',
         ]);
@@ -66,6 +68,7 @@ class EventController extends Controller
     {
         Gate::authorize('update', $event);
         $this->service->uploadPoster($event, $request->file('file'));
+
         return response()->json([
             'message' => 'File uploaded successfully',
         ]);
@@ -75,6 +78,7 @@ class EventController extends Controller
     {
         Gate::authorize('update', $event);
         $this->service->publish($event);
+
         return response()->json([
             'message' => 'Event published successfully',
         ]);

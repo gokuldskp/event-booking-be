@@ -19,7 +19,12 @@ class NotifyWaitlisted implements ShouldQueue
     public function handle(EventWaitlistService $service): void
     {
         $waitlist = $service->getNotifyCandidate($this->event);
-        $waitlist->attendee->notify(new SeatAvailable($this->event));
+        if (! $waitlist) {
+            return;
+        }
+        SendEmail::dispatch(
+            new SeatAvailable($this->event),
+            $waitlist->attendee)->onQueue('send_mail');
         $service->delete($waitlist);
     }
 }

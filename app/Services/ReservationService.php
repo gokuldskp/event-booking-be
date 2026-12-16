@@ -7,9 +7,11 @@ namespace App\Services;
 use App\Enums\ReservationStatus;
 use App\Http\Requests\ReservationRequest;
 use App\Jobs\NotifyWaitlisted;
+use App\Jobs\SendEmail;
 use App\Models\Event;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Notifications\BookingConfirmed;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
@@ -41,37 +43,38 @@ class ReservationService
 
     public function confirm(string $paymentRef)
     {
-        DB::transaction(function () use ($paymentRef) {
+        $reservation = DB::transaction(function () use ($paymentRef) {
             $reservation = Reservation::where('payment_ref', $paymentRef)
                 ->lockForUpdate()
                 ->first();
-            if ($reservation->status === ReservationStatus::PaymentPending) {
-                $reservation->status = ReservationStatus::Completed;
-                $reservation->save();
+            if ($reservation->status !== ReservationStatus::PaymentPending) {
+                return;
             }
+            $reservation->status = ReservationStatus::Completed;
+            $reservation->save();
+
+            return $reservation;
         });
+        if ($reservation) {
+            SendEmail::dispatch(new BookingConfirmed, $reservation->attendee)
+                ->onQueue('send_mail');
+        }
     }
 
     public function reject(string $paymentRef)
     {
-        DB::transaction(function () use ($paymentRef) {
-            $reservation = Reservation::where('payment_ref', $paymentRef)
-                ->lockForUpdate()
-                ->first();
-            $event = Event::whereKey($reservation->event_id)
-                ->lockForUpdate()
-                ->first();
-
-            $reservation->status = ReservationStatus::Cancelled;
-            $reservation->save();
-            $event->increment('total_seats', 1);
-            $this->eventService->updateStats($event);
-        });
+        $reservation = Reservation::where('payment_ref', $paymentRef)->first();
+        $this->cancel($reservation, ReservationStatus::Failed);
     }
 
     public function expire(Reservation $reservation)
     {
-        $event = DB::transaction(function () use ($reservation) {
+        $this->cancel($reservation, ReservationStatus::Failed);
+    }
+
+    public function cancel(Reservation $reservation, ReservationStatus $status)
+    {
+        $event = DB::transaction(function () use ($reservation, $status) {
             $reservation = Reservation::whereKey($reservation->id)
                 ->lockForUpdate()
                 ->first();
@@ -79,14 +82,25 @@ class ReservationService
                 ->lockForUpdate()
                 ->first();
 
-            $reservation->status = ReservationStatus::Cancelled;
+            if ($status === ReservationStatus::Cancelled && $reservation->status === ReservationStatus::Completed) {
+                if ($event->date->getTimeStamp() - now()->getTimestamp() < 86400) {
+                    abort(400, 'Cancellation not allowed');
+                }
+            } elseif ($status !== ReservationStatus::Failed
+                || $reservation->status !== ReservationStatus::PaymentPending) {
+                abort(400, 'Status update not allowed');
+            }
+
+            $reservation->status = $status;
             $reservation->save();
             $event->increment('total_seats', 1);
             $this->eventService->updateStats($event);
 
             return $event;
         });
-        NotifyWaitlisted::dispatch($event)->onQueue('notify_waitlist');
+        if ($event) {
+            NotifyWaitlisted::dispatch($event)->onQueue('notify_waitlist');
+        }
     }
 
     public function expired()
@@ -98,7 +112,7 @@ class ReservationService
     {
         if ($request->enum('status', ReservationStatus::class) ===
             ReservationStatus::Cancelled) {
-            $this->expire($reservation);
+            $this->cancel($reservation, ReservationStatus::Cancelled);
         }
     }
 

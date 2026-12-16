@@ -39,6 +39,6 @@ class Reservation extends Model
     protected function expired(Builder $query)
     {
         $query->where('status', ReservationStatus::PaymentPending)
-            ->where('created_at', '<=', Date::now()->minus(minutes: 5));
+            ->where('created_at', '<=', Date::now()->minus(minutes: 10));
     }
 }

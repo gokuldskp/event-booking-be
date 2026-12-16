@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Notifications;
 
 use App\Models\Event;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -15,8 +16,7 @@ class SeatAvailable extends Notification
     /**
      * Create a new notification instance.
      */
-    public function __construct(private Event $event)
-    {}
+    public function __construct(private Event $event) {}
 
     /**
      * Get the notification's delivery channels.

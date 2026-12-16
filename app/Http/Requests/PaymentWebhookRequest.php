@@ -13,7 +13,7 @@ class PaymentWebhookRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'payment_ref' => 'required',
+            'payment_ref' => ['required', Rule::exists('reservations', 'payment_ref')],
             'status' => ['required', Rule::enum(PaymentStatus::class)],
         ];
     }

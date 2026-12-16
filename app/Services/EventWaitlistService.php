@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use App\Models\Event;
@@ -21,7 +23,7 @@ class EventWaitlistService
         );
     }
 
-    public function getNotifyCandidate(Event $event): EventWaitlist
+    public function getNotifyCandidate(Event $event): ?EventWaitlist
     {
         return EventWaitlist::where('event_id', $event->id)
             ->with('attendee')

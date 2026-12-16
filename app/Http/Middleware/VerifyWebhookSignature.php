@@ -15,7 +15,7 @@ class VerifyWebhookSignature
         $signature = $request->header('X-Webhook-Sign');
         $secret = 'test'; // TODO: move to env
 
-        if (!$signature) {
+        if (! $signature) {
             abort(403, 'Forbidden');
         }
 

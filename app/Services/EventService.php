@@ -33,6 +33,7 @@ class EventService
     public function update(Event $event, EventData $data): Event
     {
         $event->update($data->toArray());
+
         return $event;
     }
 
@@ -54,7 +55,7 @@ class EventService
             abort(500, 'Something went wrong');
         }
         $event->poster_key = $path;
-        $event->save(); 
+        $event->save();
     }
 
     public function publish(Event $event): Event
@@ -64,6 +65,7 @@ class EventService
         }
         $event->published_at = now();
         $event->save();
+
         return $event;
     }
 }
