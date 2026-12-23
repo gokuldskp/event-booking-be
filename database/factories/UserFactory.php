@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -42,6 +43,36 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is an admin.
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Admin,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is an event organiser.
+     */
+    public function organiser(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Organiser,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is an attendee.
+     */
+    public function attendee(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Attendee,
         ]);
     }
 }
